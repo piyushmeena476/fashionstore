@@ -1,0 +1,39 @@
+{% extends 'store/base.html' %}
+{% block title %}My Orders — VELOUR{% endblock %}
+{% block content %}
+<div class="page-header"><div class="container"><h1>My Orders</h1></div></div>
+<div class="container" style="padding:48px 0 80px">
+  {% if orders %}
+  <table style="width:100%;border-collapse:collapse">
+    <thead>
+      <tr>
+        <th style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gray);padding:12px 0;border-bottom:1px solid var(--light-gray);text-align:left">Order</th>
+        <th style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gray);padding:12px 0;border-bottom:1px solid var(--light-gray);text-align:left">Date</th>
+        <th style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gray);padding:12px 0;border-bottom:1px solid var(--light-gray);text-align:left">Status</th>
+        <th style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gray);padding:12px 0;border-bottom:1px solid var(--light-gray);text-align:left">Items</th>
+        <th style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gray);padding:12px 0;border-bottom:1px solid var(--light-gray);text-align:left">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td style="padding:16px 0;border-bottom:1px solid var(--light-gray)">#{{ order.id }}</td>
+        <td style="padding:16px 0;border-bottom:1px solid var(--light-gray);font-size:13px;color:var(--gray)">{{ order.created_at|date:"d M Y" }}</td>
+        <td style="padding:16px 0;border-bottom:1px solid var(--light-gray)">
+          <span style="font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;background:{% if order.status == 'delivered' %}#e8f5e9{% elif order.status == 'cancelled' %}#ffebee{% else %}var(--cream){% endif %}">{{ order.status|title }}</span>
+        </td>
+        <td style="padding:16px 0;border-bottom:1px solid var(--light-gray);font-size:13px">{{ order.items.count }} item{{ order.items.count|pluralize }}</td>
+        <td style="padding:16px 0;border-bottom:1px solid var(--light-gray)"><strong>₹{{ order.total_price }}</strong></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <h2>No orders yet</h2>
+    <p>You haven't placed any orders.</p>
+    <a href="{% url 'store:product_list' %}" class="btn btn-dark mt-24">Start Shopping</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

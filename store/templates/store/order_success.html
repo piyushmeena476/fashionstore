@@ -1,0 +1,23 @@
+{% extends 'store/base.html' %}
+{% block title %}Order Confirmed — VELOUR{% endblock %}
+{% block content %}
+<div style="text-align:center;padding:100px 24px">
+  <div style="font-size:48px;margin-bottom:24px">✓</div>
+  <h1 style="font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;margin-bottom:16px">Order Confirmed!</h1>
+  <p style="color:var(--gray);font-size:15px;margin-bottom:8px">Order #{{ order.id }} has been placed successfully.</p>
+  <p style="color:var(--gray);font-size:13px;margin-bottom:40px">A confirmation will be sent to <strong>{{ order.email }}</strong>.</p>
+  <div style="background:var(--cream);max-width:480px;margin:0 auto 40px;padding:32px;text-align:left">
+    <h3 style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;margin-bottom:16px">Delivery To</h3>
+    <p style="font-size:13px;line-height:2">
+      {{ order.full_name }}<br>
+      {{ order.address }}<br>
+      {{ order.city }}, {{ order.state }} — {{ order.pincode }}<br>
+      📞 {{ order.phone }}
+    </p>
+  </div>
+  <div style="display:flex;gap:16px;justify-content:center">
+    <a href="{% url 'store:order_history' %}" class="btn btn-outline">My Orders</a>
+    <a href="{% url 'store:product_list' %}" class="btn btn-dark">Continue Shopping</a>
+  </div>
+</div>
+{% endblock %}

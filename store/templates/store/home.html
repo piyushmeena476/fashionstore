@@ -1,0 +1,150 @@
+{% extends 'store/base.html' %}
+{% block title %}VELOUR — Luxury Fashion{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero {
+    height: 90vh; min-height: 520px;
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1510 100%);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 60px, rgba(200,169,110,0.03) 60px, rgba(200,169,110,0.03) 61px);
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-eyebrow {
+    font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(60px, 10vw, 120px); font-weight: 300;
+    color: white; line-height: 0.9; letter-spacing: -2px;
+    margin-bottom: 32px;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold); }
+  .hero p { color: #888; font-size: 14px; letter-spacing: 1px; margin-bottom: 40px; }
+  .hero-actions { display: flex; gap: 16px; justify-content: center; }
+
+  .categories-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2px; margin-top: 2px;
+  }
+  .cat-tile {
+    background: var(--cream); padding: 32px 24px;
+    text-align: center; text-decoration: none; color: var(--black);
+    transition: background 0.2s;
+    display: block;
+  }
+  .cat-tile:hover { background: var(--gold-light); }
+  .cat-tile span {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 400; display: block;
+    letter-spacing: 2px;
+  }
+  .cat-tile small { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); }
+
+  .promo-strip {
+    background: var(--gold); color: var(--black);
+    text-align: center; padding: 14px;
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase; font-weight: 500;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="promo-strip">Free shipping on orders above ₹999 &nbsp;·&nbsp; Easy 7-day returns</div>
+
+<section class="hero">
+  <div class="hero-content">
+    <p class="hero-eyebrow">New Collection 2025</p>
+    <h1>Wear Your<br><em>Story</em></h1>
+    <p>Curated fashion that speaks before you do.</p>
+    <div class="hero-actions">
+      <a href="{% url 'store:product_list' %}" class="btn btn-gold">Shop Now</a>
+      <a href="{% url 'store:product_list' %}?sort=newest" class="btn btn-outline" style="color:white;border-color:#555">New Arrivals</a>
+    </div>
+  </div>
+</section>
+
+{% if categories %}
+<div class="categories-strip">
+  {% for cat in categories %}
+  <a href="{% url 'store:category' cat.slug %}" class="cat-tile">
+    <span>{{ cat.name }}</span>
+    <small>Explore →</small>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<section style="padding: 80px 0;">
+  <div class="container">
+    <h2 class="section-title">Featured Pieces</h2>
+    <p class="section-subtitle">Handpicked styles for the discerning wardrobe</p>
+    <div class="product-grid">
+      {% for product in featured %}
+      <div class="product-card">
+        <div class="product-img-wrap">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+          {% else %}
+            <div style="width:100%;height:100%;background:var(--cream);display:flex;align-items:center;justify-content:center;color:var(--gray)">No Image</div>
+          {% endif %}
+          {% if product.discount_price %}<span class="product-badge">-{{ product.discount_percent }}%</span>{% endif %}
+        </div>
+        <div class="product-info">
+          <a href="{{ product.get_absolute_url }}" class="product-name">{{ product.name }}</a>
+          <div class="product-price">
+            {% if product.discount_price %}
+              <span class="old">₹{{ product.price }}</span>
+              <span class="sale">₹{{ product.discount_price }}</span>
+            {% else %}
+              ₹{{ product.price }}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <p style="color:var(--gray);grid-column:1/-1;text-align:center;padding:40px 0">No featured products yet. Add some from the admin panel.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--cream);padding:80px 0;">
+  <div class="container">
+    <h2 class="section-title">New Arrivals</h2>
+    <p class="section-subtitle">Fresh from the runway to your wardrobe</p>
+    <div class="product-grid">
+      {% for product in new_arrivals %}
+      <div class="product-card">
+        <div class="product-img-wrap">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+          {% else %}
+            <div style="width:100%;height:100%;background:#e8e3db;display:flex;align-items:center;justify-content:center;color:var(--gray)">No Image</div>
+          {% endif %}
+          <span class="product-badge">New</span>
+        </div>
+        <div class="product-info">
+          <a href="{{ product.get_absolute_url }}" class="product-name">{{ product.name }}</a>
+          <div class="product-price">₹{{ product.get_display_price }}</div>
+        </div>
+      </div>
+      {% empty %}
+      <p style="color:var(--gray);grid-column:1/-1;text-align:center;padding:40px 0">No new arrivals yet.</p>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-40">
+      <a href="{% url 'store:product_list' %}" class="btn btn-dark">View All Products</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

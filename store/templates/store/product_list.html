@@ -1,0 +1,140 @@
+{% extends 'store/base.html' %}
+{% block title %}Shop All — VELOUR{% endblock %}
+
+{% block extra_css %}
+<style>
+  .shop-layout { display: grid; grid-template-columns: 240px 1fr; gap: 48px; padding: 48px 0; }
+  .sidebar h3 { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 16px; }
+  .sidebar ul { list-style: none; }
+  .sidebar ul li a {
+    display: block; padding: 8px 0; font-size: 13px; color: var(--black);
+    text-decoration: none; border-bottom: 1px solid var(--light-gray);
+    transition: color 0.2s;
+  }
+  .sidebar ul li a:hover, .sidebar ul li a.active { color: var(--gold); }
+  .filter-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--light-gray);
+  }
+  .filter-bar select { padding: 8px 12px; border: 1px solid var(--light-gray); font-family: inherit; font-size: 12px; }
+  .search-form { display: flex; margin-bottom: 24px; }
+  .search-form input { flex: 1; padding: 10px 14px; border: 1px solid var(--light-gray); font-family: inherit; }
+  .search-form button { padding: 10px 20px; background: var(--black); color: white; border: none; cursor: pointer; font-size: 11px; letter-spacing: 1px; }
+  .pagination { display: flex; gap: 8px; justify-content: center; margin-top: 48px; }
+  .pagination a, .pagination span {
+    padding: 8px 14px; border: 1px solid var(--light-gray); font-size: 12px;
+    text-decoration: none; color: var(--black);
+  }
+  .pagination .current { background: var(--black); color: white; border-color: var(--black); }
+  @media (max-width: 768px) { .shop-layout { grid-template-columns: 1fr; } .sidebar { display: none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>{% if selected_category %}{{ selected_category.name }}{% elif query %}Search: "{{ query }}"{% else %}All Products{% endif %}</h1>
+    <p>{{ page_obj.paginator.count }} item{{ page_obj.paginator.count|pluralize }} found</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="shop-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h3>Search</h3>
+      <form class="search-form" method="get" action="{% url 'store:product_list' %}">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search...">
+        <button type="submit">Go</button>
+      </form>
+
+      <h3 style="margin-top:32px">Categories</h3>
+      <ul>
+        <li><a href="{% url 'store:product_list' %}" {% if not selected_category %}class="active"{% endif %}>All</a></li>
+        {% for cat in categories %}
+        <li><a href="{% url 'store:category' cat.slug %}" {% if selected_category.slug == cat.slug %}class="active"{% endif %}>{{ cat.name }}</a></li>
+        {% endfor %}
+      </ul>
+
+      <h3 style="margin-top:32px">Sort By</h3>
+      <ul>
+        <li><a href="?{% if query %}q={{ query }}&{% endif %}{% if selected_category %}category={{ selected_category.slug }}&{% endif %}sort=newest">Newest</a></li>
+        <li><a href="?{% if query %}q={{ query }}&{% endif %}{% if selected_category %}category={{ selected_category.slug }}&{% endif %}sort=price_asc">Price: Low to High</a></li>
+        <li><a href="?{% if query %}q={{ query }}&{% endif %}{% if selected_category %}category={{ selected_category.slug }}&{% endif %}sort=price_desc">Price: High to Low</a></li>
+      </ul>
+    </aside>
+
+    <!-- Products -->
+    <div>
+      <div class="filter-bar">
+        <span style="font-size:12px;color:var(--gray)">
+          Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} products
+        </span>
+        <form method="get">
+          {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+          {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">{% endif %}
+          <select name="sort" onchange="this.form.submit()">
+            <option value="">Sort</option>
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price ↑</option>
+            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price ↓</option>
+          </select>
+        </form>
+      </div>
+
+      <div class="product-grid" style="padding-top:0">
+        {% for product in page_obj %}
+        <div class="product-card">
+          <div class="product-img-wrap">
+            {% if product.image %}
+              <a href="{{ product.get_absolute_url }}"><img src="{{ product.image.url }}" alt="{{ product.name }}"></a>
+            {% else %}
+              <a href="{{ product.get_absolute_url }}" style="display:block;width:100%;height:100%;background:var(--cream);display:flex;align-items:center;justify-content:center;color:var(--gray)">No Image</a>
+            {% endif %}
+            {% if product.new_arrival %}<span class="product-badge">New</span>{% endif %}
+            {% if product.discount_price %}<span class="product-badge" style="left:auto;right:12px;background:var(--red);color:white">-{{ product.discount_percent }}%</span>{% endif %}
+          </div>
+          <div class="product-info">
+            <a href="{{ product.get_absolute_url }}" class="product-name">{{ product.name }}</a>
+            <p style="font-size:12px;color:var(--gray);margin-bottom:4px">{{ product.category.name }}</p>
+            <div class="product-price">
+              {% if product.discount_price %}
+                <span class="old">₹{{ product.price }}</span>
+                <span class="sale">₹{{ product.discount_price }}</span>
+              {% else %}
+                ₹{{ product.price }}
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state" style="grid-column:1/-1">
+          <h2>No products found</h2>
+          <p>Try a different search or browse all categories.</p>
+          <a href="{% url 'store:product_list' %}" class="btn btn-dark mt-24">View All</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Pagination -->
+      {% if page_obj.has_other_pages %}
+      <div class="pagination">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}">←</a>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+            <span class="current">{{ num }}</span>
+          {% else %}
+            <a href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}">{{ num }}</a>
+          {% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}">→</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

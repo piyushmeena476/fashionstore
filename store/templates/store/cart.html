@@ -1,0 +1,113 @@
+{% extends 'store/base.html' %}
+{% block title %}Cart — VELOUR{% endblock %}
+
+{% block extra_css %}
+<style>
+  .cart-layout { display: grid; grid-template-columns: 1fr 340px; gap: 48px; padding: 48px 0 80px; }
+  .cart-table { width: 100%; border-collapse: collapse; }
+  .cart-table th { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--gray); padding: 12px 0; border-bottom: 1px solid var(--light-gray); text-align: left; }
+  .cart-table td { padding: 20px 0; border-bottom: 1px solid var(--light-gray); vertical-align: middle; }
+  .cart-item-img { width: 80px; height: 100px; object-fit: cover; background: var(--cream); }
+  .cart-item-name { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; }
+  .cart-item-size { font-size: 12px; color: var(--gray); }
+  .qty-form { display: flex; align-items: center; gap: 8px; }
+  .qty-input { width: 50px; padding: 6px; text-align: center; border: 1px solid var(--light-gray); font-family: inherit; }
+  .qty-form button { background: none; border: none; cursor: pointer; font-size: 18px; color: var(--gray); }
+  .order-summary { background: var(--cream); padding: 32px; position: sticky; top: 80px; }
+  .order-summary h3 { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 400; margin-bottom: 24px; }
+  .summary-row { display: flex; justify-content: space-between; padding: 10px 0; font-size: 13px; border-bottom: 1px solid var(--light-gray); }
+  .summary-total { font-size: 18px; font-weight: 500; padding: 16px 0; display: flex; justify-content: space-between; }
+  .remove-link { font-size: 11px; color: var(--red); text-decoration: none; letter-spacing: 1px; text-transform: uppercase; }
+  @media (max-width: 768px) { .cart-layout { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>Shopping Cart</h1>
+    <p>{{ items|length }} item{{ items|length|pluralize }} in your bag</p>
+  </div>
+</div>
+
+<div class="container">
+  {% if items %}
+  <div class="cart-layout">
+    <div>
+      <table class="cart-table">
+        <thead>
+          <tr>
+            <th colspan="2">Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td style="padding-right:16px">
+              {% if item.image %}<img src="{{ item.image }}" alt="{{ item.name }}" class="cart-item-img">{% endif %}
+            </td>
+            <td>
+              <div class="cart-item-name">{{ item.name }}</div>
+              {% if item.size %}<div class="cart-item-size">Size: {{ item.size }}</div>{% endif %}
+            </td>
+            <td>₹{{ item.price }}</td>
+            <td>
+              <form method="post" action="{% url 'store:update_cart' item.key %}" class="qty-form">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="99" class="qty-input" onchange="this.form.submit()">
+              </form>
+            </td>
+            <td><strong>₹{{ item.subtotal }}</strong></td>
+            <td>
+              <form method="post" action="{% url 'store:remove_from_cart' item.key %}">
+                {% csrf_token %}
+                <button type="submit" class="remove-link" style="background:none;border:none;cursor:pointer">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div style="margin-top:24px">
+        <a href="{% url 'store:product_list' %}" class="btn btn-outline">← Continue Shopping</a>
+      </div>
+    </div>
+
+    <div class="order-summary">
+      <h3>Order Summary</h3>
+      {% for item in items %}
+      <div class="summary-row">
+        <span>{{ item.name }} {% if item.size %}({{ item.size }}){% endif %} × {{ item.quantity }}</span>
+        <span>₹{{ item.subtotal }}</span>
+      </div>
+      {% endfor %}
+      <div class="summary-row">
+        <span>Shipping</span>
+        <span>{% if shipping == 0 %}Free{% else %}₹{{ shipping }}{% endif %}</span>
+      </div>
+      <div class="summary-total">
+        <span>Total</span>
+        <span>₹{{ grand_total }}</span>
+      </div>
+      {% if user.is_authenticated %}
+        <a href="{% url 'store:checkout' %}" class="btn btn-gold" style="width:100%;text-align:center;margin-top:16px;display:block">Proceed to Checkout</a>
+      {% else %}
+        <a href="{% url 'login' %}?next={% url 'store:checkout' %}" class="btn btn-dark" style="width:100%;text-align:center;margin-top:16px;display:block">Login to Checkout</a>
+        <p style="text-align:center;font-size:12px;color:var(--gray);margin-top:8px">or <a href="{% url 'store:register' %}" style="color:var(--black)">create an account</a></p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <h2>Your cart is empty</h2>
+    <p>Looks like you haven't added anything yet.</p>
+    <a href="{% url 'store:product_list' %}" class="btn btn-dark mt-24">Start Shopping</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

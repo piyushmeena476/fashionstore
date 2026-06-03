@@ -1,0 +1,25 @@
+{% extends 'store/base.html' %}
+{% block title %}Login — VELOUR{% endblock %}
+{% block content %}
+<div style="max-width:420px;margin:80px auto;padding:0 24px 80px">
+  <h1 style="font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:300;text-align:center;margin-bottom:8px">Welcome Back</h1>
+  <p style="text-align:center;color:var(--gray);margin-bottom:40px;font-size:13px">Sign in to your VELOUR account</p>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-group">
+      <label>{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<div class="form-error">{{ field.errors|join:', ' }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    {% if form.non_field_errors %}
+    <div class="form-error" style="margin-bottom:16px">{{ form.non_field_errors|join:', ' }}</div>
+    {% endif %}
+    <button type="submit" class="btn btn-dark" style="width:100%;font-size:12px;padding:14px">Sign In</button>
+  </form>
+  <p style="text-align:center;margin-top:20px;font-size:13px;color:var(--gray)">
+    New to VELOUR? <a href="{% url 'store:register' %}" style="color:var(--black)">Create account</a>
+  </p>
+</div>
+{% endblock %}

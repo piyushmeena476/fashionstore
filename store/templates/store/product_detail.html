@@ -1,0 +1,216 @@
+{% extends 'store/base.html' %}
+{% block title %}{{ product.name }} — VELOUR{% endblock %}
+
+{% block extra_css %}
+<style>
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; padding: 64px 0; }
+  .gallery { position: sticky; top: 80px; }
+  .main-img { aspect-ratio: 3/4; overflow: hidden; background: var(--cream); }
+  .main-img img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb-row { display: flex; gap: 8px; margin-top: 8px; }
+  .thumb { width: 80px; height: 80px; overflow: hidden; cursor: pointer; border: 2px solid transparent; }
+  .thumb.active, .thumb:hover { border-color: var(--black); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .product-detail h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 40px; font-weight: 300; line-height: 1.1; margin-bottom: 8px;
+  }
+  .detail-price { font-size: 24px; margin: 16px 0; }
+  .detail-price .old { text-decoration: line-through; color: var(--gray); font-size: 18px; margin-right: 10px; }
+  .detail-price .sale { color: var(--red); }
+  .size-selector { margin: 24px 0; }
+  .size-selector label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; display: block; margin-bottom: 10px; }
+  .size-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .size-btn {
+    width: 44px; height: 44px; border: 1px solid var(--light-gray);
+    background: white; cursor: pointer; font-size: 12px; font-family: inherit;
+    transition: all 0.15s;
+  }
+  .size-btn:hover, .size-btn.active { background: var(--black); color: white; border-color: var(--black); }
+  .add-actions { display: flex; gap: 12px; margin-top: 32px; }
+  .add-actions form { flex: 1; }
+  .add-actions .btn { width: 100%; text-align: center; }
+  .detail-meta { border-top: 1px solid var(--light-gray); margin-top: 32px; padding-top: 24px; }
+  .detail-meta p { font-size: 13px; color: var(--gray); line-height: 1.8; }
+  .stars { color: var(--gold); font-size: 16px; }
+  .reviews-section { border-top: 1px solid var(--light-gray); padding-top: 48px; margin-top: 48px; }
+  .review-card { padding: 24px 0; border-bottom: 1px solid var(--light-gray); }
+  .review-author { font-weight: 500; font-size: 13px; margin-bottom: 4px; }
+  .review-comment { font-size: 13px; color: #555; margin-top: 6px; line-height: 1.7; }
+  @media (max-width: 768px) { .detail-grid { grid-template-columns: 1fr; gap: 32px; padding: 32px 0; } .gallery { position: static; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <p style="font-size:12px;color:var(--gray);padding:24px 0">
+    <a href="{% url 'store:home' %}" style="color:var(--gray);text-decoration:none">Home</a> /
+    <a href="{% url 'store:product_list' %}" style="color:var(--gray);text-decoration:none">Shop</a> /
+    <a href="{{ product.category.get_absolute_url }}" style="color:var(--gray);text-decoration:none">{{ product.category.name }}</a> /
+    {{ product.name }}
+  </p>
+
+  <div class="detail-grid">
+    <!-- Gallery -->
+    <div class="gallery">
+      <div class="main-img" id="mainImg">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" id="mainImgEl">
+        {% else %}
+          <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--gray)">No Image</div>
+        {% endif %}
+      </div>
+      <div class="thumb-row">
+        {% if product.image %}
+        <div class="thumb active" onclick="setImg('{{ product.image.url }}', this)">
+          <img src="{{ product.image.url }}" alt="">
+        </div>
+        {% endif %}
+        {% if product.image2 %}
+        <div class="thumb" onclick="setImg('{{ product.image2.url }}', this)">
+          <img src="{{ product.image2.url }}" alt="">
+        </div>
+        {% endif %}
+        {% if product.image3 %}
+        <div class="thumb" onclick="setImg('{{ product.image3.url }}', this)">
+          <img src="{{ product.image3.url }}" alt="">
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="product-detail">
+      <p style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gray)">{{ product.category.name }}</p>
+      <h1>{{ product.name }}</h1>
+
+      <div style="display:flex;align-items:center;gap:12px;margin-top:8px">
+        {% if avg_rating %}
+          <span class="stars">
+            {% for i in "12345" %}{% if forloop.counter <= avg_rating %}★{% else %}☆{% endif %}{% endfor %}
+          </span>
+          <span style="font-size:12px;color:var(--gray)">({{ reviews.count }} review{{ reviews.count|pluralize }})</span>
+        {% endif %}
+        {% if product.stock > 0 %}
+          <span style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:green">In Stock</span>
+        {% else %}
+          <span style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--red)">Out of Stock</span>
+        {% endif %}
+      </div>
+
+      <div class="detail-price">
+        {% if product.discount_price %}
+          <span class="old">₹{{ product.price }}</span>
+          <span class="sale">₹{{ product.discount_price }}</span>
+          <span style="font-size:13px;background:var(--red);color:white;padding:3px 8px">{{ product.discount_percent }}% OFF</span>
+        {% else %}
+          ₹{{ product.price }}
+        {% endif %}
+      </div>
+
+      {% if product.get_sizes_list %}
+      <div class="size-selector">
+        <label>Select Size</label>
+        <div class="size-btns" id="sizeBtns">
+          {% for size in product.get_sizes_list %}
+          <button type="button" class="size-btn" onclick="selectSize('{{ size }}', this)">{{ size }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="add-actions">
+        <form method="post" action="{% url 'store:add_to_cart' product.slug %}">
+          {% csrf_token %}
+          <input type="hidden" name="size" id="selectedSize" value="">
+          <button type="submit" class="btn btn-dark">Add to Cart</button>
+        </form>
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'store:toggle_wishlist' product.slug %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline" style="white-space:nowrap">
+            {% if in_wishlist %}♥ Wishlisted{% else %}♡ Wishlist{% endif %}
+          </button>
+        </form>
+        {% endif %}
+      </div>
+
+      <div class="detail-meta">
+        <p>{{ product.description }}</p>
+        <p style="margin-top:16px;font-size:12px">
+          🚚 &nbsp;Free shipping on orders above ₹999<br>
+          ↩ &nbsp;Easy 30-day returns
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reviews -->
+  <div class="reviews-section">
+    <h2 class="section-title" style="text-align:left;font-size:32px">Customer Reviews</h2>
+    {% if reviews %}
+      {% for review in reviews %}
+      <div class="review-card">
+        <div class="review-author">{{ review.user.get_full_name|default:review.user.username }}</div>
+        <div class="stars" style="font-size:14px">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+        <div class="review-comment">{{ review.comment }}</div>
+        <div style="font-size:11px;color:var(--gray);margin-top:6px">{{ review.created_at|date:"F j, Y" }}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p style="color:var(--gray);font-size:13px">No reviews yet. Be the first!</p>
+    {% endif %}
+
+    {% if review_form %}
+    <div style="margin-top:40px;max-width:500px">
+      <h3 style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;margin-bottom:24px">Write a Review</h3>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Rating</label>
+          {{ review_form.rating }}
+        </div>
+        <div class="form-group">
+          <label>Your Review</label>
+          {{ review_form.comment }}
+        </div>
+        <button type="submit" class="btn btn-dark">Submit Review</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Related -->
+  {% if related %}
+  <section style="padding:64px 0 80px">
+    <h2 class="section-title">You May Also Like</h2>
+    <div class="product-grid">
+      {% for p in related %}
+      <div class="product-card">
+        <div class="product-img-wrap">
+          {% if p.image %}<a href="{{ p.get_absolute_url }}"><img src="{{ p.image.url }}" alt="{{ p.name }}"></a>{% endif %}
+        </div>
+        <div class="product-info">
+          <a href="{{ p.get_absolute_url }}" class="product-name">{{ p.name }}</a>
+          <div class="product-price">₹{{ p.get_display_price }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+
+<script>
+function setImg(url, el) {
+  document.getElementById('mainImgEl').src = url;
+  document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+function selectSize(size, el) {
+  document.getElementById('selectedSize').value = size;
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+</script>
+{% endblock %}

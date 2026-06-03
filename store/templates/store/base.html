@@ -1,0 +1,279 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}— Fashion Store{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --off-white: #f7f4f0;
+      --cream: #ede8e0;
+      --gold: #c8a96e;
+      --gold-light: #e8d5b0;
+      --gray: #888;
+      --light-gray: #ddd;
+      --red: #b94040;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--off-white);
+      color: var(--black);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--black);
+      color: white;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 64px;
+      border-bottom: 1px solid #222;
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px; font-weight: 300; letter-spacing: 6px;
+      color: var(--gold); text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a {
+      color: #ccc; text-decoration: none; font-size: 12px;
+      letter-spacing: 2px; text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-icons { display: flex; gap: 20px; align-items: center; }
+    .nav-icons a { color: #ccc; text-decoration: none; font-size: 12px; letter-spacing: 1px; transition: color 0.2s; }
+    .nav-icons a:hover { color: var(--gold); }
+    .cart-badge {
+      background: var(--gold); color: var(--black);
+      border-radius: 50%; width: 18px; height: 18px;
+      font-size: 10px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-left: 4px; vertical-align: middle;
+    }
+
+    /* ── MESSAGES ── */
+    .messages { list-style: none; padding: 0; }
+    .messages li {
+      padding: 12px 24px; font-size: 13px;
+      border-left: 3px solid var(--gold);
+      background: var(--cream); margin: 0;
+    }
+    .messages li.error { border-color: var(--red); }
+
+    /* ── CONTAINER ── */
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-block; padding: 12px 32px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
+      cursor: pointer; border: none; text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-dark { background: var(--black); color: white; }
+    .btn-dark:hover { background: #222; }
+    .btn-gold { background: var(--gold); color: var(--black); }
+    .btn-gold:hover { background: var(--gold-light); }
+    .btn-outline { background: transparent; color: var(--black); border: 1px solid var(--black); }
+    .btn-outline:hover { background: var(--black); color: white; }
+    .btn-sm { padding: 8px 20px; font-size: 10px; }
+
+    /* ── PRODUCT CARD ── */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 32px; padding: 40px 0;
+    }
+    .product-card { position: relative; }
+    .product-card:hover .product-img-wrap img { transform: scale(1.04); }
+    .product-img-wrap {
+      overflow: hidden; background: var(--cream);
+      aspect-ratio: 3/4; position: relative;
+    }
+    .product-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .product-badge {
+      position: absolute; top: 12px; left: 12px;
+      background: var(--black); color: var(--gold);
+      font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+      padding: 4px 10px;
+    }
+    .product-info { padding: 14px 0 0; }
+    .product-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; font-weight: 400;
+      text-decoration: none; color: var(--black);
+      display: block; margin-bottom: 4px;
+    }
+    .product-name:hover { color: var(--gold); }
+    .product-price { font-size: 14px; color: var(--black); }
+    .product-price .old { text-decoration: line-through; color: var(--gray); margin-right: 8px; }
+    .product-price .sale { color: var(--red); font-weight: 500; }
+
+    /* ── FORMS ── */
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block; font-size: 11px; letter-spacing: 2px;
+      text-transform: uppercase; margin-bottom: 6px; color: #555;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 12px 14px;
+      border: 1px solid var(--light-gray); background: white;
+      font-family: 'DM Sans', sans-serif; font-size: 14px;
+      outline: none; transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      border-color: var(--black);
+    }
+    .form-error { font-size: 12px; color: var(--red); margin-top: 4px; }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      background: var(--cream); padding: 60px 0 40px;
+      text-align: center; border-bottom: 1px solid var(--light-gray);
+    }
+    .page-header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 52px; font-weight: 300; letter-spacing: 4px;
+    }
+    .page-header p { color: var(--gray); font-size: 13px; margin-top: 8px; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--black); color: #888;
+      padding: 60px 40px 32px;
+      margin-top: 80px;
+    }
+    footer .footer-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 40px; max-width: 1240px; margin: 0 auto 48px;
+    }
+    footer h4 {
+      font-family: 'Cormorant Garamond', serif;
+      color: var(--gold); font-size: 18px; font-weight: 400;
+      margin-bottom: 16px; letter-spacing: 2px;
+    }
+    footer a { color: #888; text-decoration: none; display: block; margin-bottom: 8px; font-size: 13px; }
+    footer a:hover { color: var(--gold); }
+    footer .footer-bottom {
+      text-align: center; border-top: 1px solid #222;
+      padding-top: 24px; font-size: 12px;
+    }
+
+    /* ── MISC ── */
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 40px; font-weight: 300; letter-spacing: 3px;
+      text-align: center; margin-bottom: 8px;
+    }
+    .section-subtitle { text-align: center; color: var(--gray); font-size: 13px; margin-bottom: 48px; }
+    .divider { height: 1px; background: var(--light-gray); margin: 48px 0; }
+    .text-center { text-align: center; }
+    .mt-24 { margin-top: 24px; }
+    .mt-40 { margin-top: 40px; }
+    .empty-state { text-align: center; padding: 80px 0; color: var(--gray); }
+    .empty-state h2 { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 300; margin-bottom: 12px; }
+
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; flex-wrap: wrap; height: auto; min-height: 64px; }
+      .nav-links { display: none; width: 100%; padding: 12px 0; background: var(--black); }
+      .nav-links.open { display: flex; flex-direction: column; gap: 12px; }
+      .nav-hamburger { display: flex; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+      .nav-hamburger span { display: block; width: 22px; height: 2px; background: #ccc; }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+      .page-header h1 { font-size: 36px; }
+    }
+    @media (min-width: 769px) {
+      .nav-hamburger { display: none; }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav>
+  <a href="{% url 'store:home' %}" class="nav-logo">VELOUR</a>
+  <button class="nav-hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-links">
+    <a href="{% url 'store:product_list' %}">Shop</a>
+    <a href="{% url 'store:product_list' %}?category=women">Women</a>
+    <a href="{% url 'store:product_list' %}?category=men">Men</a>
+    <a href="{% url 'store:product_list' %}?sort=newest">New Arrivals</a>
+  </div>
+  <div class="nav-icons">
+    {% if user.is_authenticated %}
+      <a href="{% url 'store:wishlist' %}">♡ Wishlist</a>
+      <a href="{% url 'store:profile' %}">{{ user.get_short_name|default:user.username }}</a>
+      <a href="{% url 'logout' %}">Logout</a>
+    {% else %}
+      <a href="{% url 'store:register' %}">Register</a>
+      <a href="{% url 'login' %}">Login</a>
+    {% endif %}
+    <a href="{% url 'store:cart' %}">
+      Cart <span class="cart-badge">{{ cart_count }}</span>
+    </a>
+  </div>
+</nav>
+
+{% if messages %}
+<ul class="messages">
+  {% for message in messages %}
+  <li class="{{ message.tags }}">{{ message }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<footer>
+  <div class="footer-grid">
+    <div>
+      <h4>VELOUR</h4>
+      <p style="font-size:13px;line-height:1.8">Curated fashion for the modern wardrobe. Quality over quantity, always.</p>
+    </div>
+    <div>
+      <h4>Shop</h4>
+      <a href="{% url 'store:product_list' %}">All Products</a>
+      <a href="{% url 'store:product_list' %}?sort=newest">New Arrivals</a>
+      <a href="{% url 'store:product_list' %}?sort=price_asc">Sale</a>
+    </div>
+    <div>
+      <h4>Account</h4>
+      {% if user.is_authenticated %}
+        <a href="{% url 'store:profile' %}">My Profile</a>
+        <a href="{% url 'store:order_history' %}">My Orders</a>
+        <a href="{% url 'store:wishlist' %}">Wishlist</a>
+      {% else %}
+        <a href="{% url 'store:register' %}">Register</a>
+        <a href="{% url 'login' %}">Login</a>
+      {% endif %}
+    </div>
+    <div>
+      <h4>Help</h4>
+      <a href="#">Shipping & Returns</a>
+      <a href="#">Size Guide</a>
+      <a href="#">Contact Us</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2025 VELOUR Fashion Store. All rights reserved.
+  </div>
+</footer>
+
+</body>
+</html>
